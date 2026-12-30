@@ -1,0 +1,25 @@
+name: deploy-mobilecards
+on:
+  push:
+    paths:
+      - .github/workflows/deploy-mobilecards.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild index.html (year view mobile cards)
+        run: |
+          python3 patch_on_built_mc.py
+          echo "9c25e9f49e4c7b4418590118f72f0428935978c7f4510a982b60109cbd93ea72  index.html" | sha256sum -c -
+      - name: Commit deployment and remove temporary files
+        run: |
+          git config user.name yub950809
+          git config user.email yubdlwl0095@gmail.com
+          git add index.html
+          git rm -q _pf_mc_app_00.txt _pf_mc_app_01.txt patch_on_built_mc.py .github/workflows/deploy-mobilecards.yml
+          git commit -m "포트폴리오 연도별 보기 모바일 카드형 배포: 월별 총매출·강사별 연간 요약 표를 600px 이하에서 카드로 전환(데스크톱 표 유지)"
+          git push origin HEAD:main
