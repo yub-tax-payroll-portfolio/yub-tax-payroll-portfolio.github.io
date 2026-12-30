@@ -1,0 +1,25 @@
+name: deploy-flatyear
+on:
+  push:
+    paths:
+      - .github/workflows/deploy-flatyear.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild index.html (flat year view + hide duplicate total)
+        run: |
+          python3 patch_on_built_fy.py
+          echo "e5080596ed87d0aa475800aa7ce2a781ba47cd14eceeba9676a5a131d0cda36a  index.html" | sha256sum -c -
+      - name: Commit deployment and remove temporary files
+        run: |
+          git config user.name yub950809
+          git config user.email yubdlwl0095@gmail.com
+          git add index.html
+          git rm -q _pf_fy_app_00.txt _pf_fy_app_01.txt patch_on_built_fy.py .github/workflows/deploy-flatyear.yml
+          git commit -m "포트폴리오 연도별 보기 순백 가로선 정리·중복 합계 숨김 배포: 모바일 카드 박스·안쪽 띠 제거, 1개월 선택 시 합계 카드 숨김"
+          git push origin HEAD:main
