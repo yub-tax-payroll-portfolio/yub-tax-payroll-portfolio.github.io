@@ -1,0 +1,25 @@
+name: deploy-v16
+on:
+  push:
+    paths:
+      - .github/workflows/deploy-v16.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild index.html (settings clean + warning highlight)
+        run: |
+          python3 patch_on_built_v16.py
+          echo "ddd0213a868bf206d65ade7db7942c95952f4b3f9f57034f412c18aa25ef9a0e  index.html" | sha256sum -c -
+      - name: Commit deployment and remove temporary files
+        run: |
+          git config user.name yub950809
+          git config user.email yubdlwl0095@gmail.com
+          git add index.html
+          git rm -q patch_on_built_v16.py .github/workflows/deploy-v16.yml
+          git commit -m "포트폴리오 설정 창 순백 정리·경고 강조 배포"
+          git push origin HEAD:main
